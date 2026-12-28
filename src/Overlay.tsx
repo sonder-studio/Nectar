@@ -1033,6 +1033,7 @@ function OverlayApp() {
         {mode === 'splash' && (
           <motion.div
             className="splash-screen"
+            onClick={onSplashComplete}
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}

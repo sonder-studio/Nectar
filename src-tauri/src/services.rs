@@ -2732,7 +2732,10 @@ unsafe fn process_mouse_move(app_handle: &AppHandle, cursor: windows::Win32::Fou
                         cursor.x >= nx && cursor.x <= nx + nw && cursor.y >= ny && cursor.y <= ny + nh
                     } else { false };
 
-                    let should_ignore = !(over_left || over_right);
+                    // The intro takes clicks so it can be skipped
+                    let in_intro = crate::state::OVERLAY_IN_SPLASH.load(Ordering::Relaxed)
+                        && !crate::state::SPLASH_FINISHED.load(Ordering::Relaxed);
+                    let should_ignore = !(over_left || over_right || in_intro);
                     let prev = MH_LAST_OV_IGNORE.load(Ordering::Relaxed);
                     let new_val = if should_ignore { 1 } else { 0 };
                     if prev != new_val {

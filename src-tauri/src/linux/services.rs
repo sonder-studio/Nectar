@@ -413,7 +413,9 @@ fn process_pointer(app: &AppHandle, cx: i32, cy: i32, mask: u16, now: i64, mon: 
         }
         emit_changed(app, "brightness-edge-hover", None, now < BRIGHTNESS_EXPIRY.load(Ordering::Relaxed));
         let over_cards = in_mixer || in_rect(cx, cy, card(false)) || in_rect(cx, cy, card(true));
-        set_ignore(app, "overlay", !over_cards);
+        // The intro takes clicks so it can be skipped
+        let in_intro = OVERLAY_IN_SPLASH.load(Ordering::Relaxed) && !SPLASH_FINISHED.load(Ordering::Relaxed);
+        set_ignore(app, "overlay", !(over_cards || in_intro));
     } else {
         emit_changed(app, "volume-edge-hover", None, false);
         emit_changed(app, "brightness-edge-hover", None, false);
