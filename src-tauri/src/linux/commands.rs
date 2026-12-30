@@ -1512,3 +1512,8 @@ pub async fn install_update() -> Result<(), String> {
 pub fn get_update_state() -> UpdateCheckResult {
     UpdateCheckResult::default()
 }
+
+#[tauri::command]
+pub async fn get_battery_info() -> Result<Option<(u8, bool)>, String> {
+    Ok(crate::system::battery_info())
+}

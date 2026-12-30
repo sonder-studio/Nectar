@@ -202,6 +202,23 @@ pub fn battery_saver() -> bool {
     run("powerprofilesctl", &["get"]).is_some_and(|p| p.trim() == "power-saver")
 }
 
+pub fn battery_info() -> Option<(u8, bool)> {
+    let entries = std::fs::read_dir("/sys/class/power_supply").ok()?;
+    for e in entries.flatten() {
+        let p = e.path();
+        let is_bat = std::fs::read_to_string(p.join("type")).is_ok_and(|t| t.trim() == "Battery");
+        let not_dev = std::fs::read_to_string(p.join("scope")).map(|s| s.trim() != "Device").unwrap_or(true);
+        if is_bat && not_dev {
+            let cap: u8 = std::fs::read_to_string(p.join("capacity")).ok()?.trim().parse().ok()?;
+            let charging = std::fs::read_to_string(p.join("status"))
+                .map(|st| matches!(st.trim(), "Charging" | "Full"))
+                .unwrap_or(false);
+            return Some((cap.min(100), charging));
+        }
+    }
+    None
+}
+
 // ---------------------------------------------------------------- network
 
 pub fn wifi_enabled() -> bool {

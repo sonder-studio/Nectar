@@ -1534,6 +1534,26 @@ function App() {
 
     const initBattery = async () => {
       try {
+        // Linux: read real battery from sysfs via Tauri command
+        if (isLinux) {
+          try {
+            const info = await invoke("get_battery_info").catch(() => null);
+            if (info) {
+              const [level, charging] = info as [number, boolean];
+              setBatteryLevel(level);
+              setIsCharging(charging);
+              const poll = setInterval(async () => {
+                const n = await invoke("get_battery_info").catch(() => null);
+                if (n) {
+                  const [l, c] = n as [number, boolean];
+                  setBatteryLevel(l);
+                  setIsCharging(c);
+                }
+              }, 3000);
+              return () => { clearInterval(poll); };
+            }
+          } catch {}
+        }
         if (import.meta.env.DEV) {
           const saved = (await invoke("load_settings").catch(() => ({}))) as Record<string, unknown>;
           const fake = String(saved["nectar-debug-battery"] ?? "");

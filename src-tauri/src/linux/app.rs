@@ -255,7 +255,8 @@ pub fn run() {
             crate::local_calendar::todo_clear_done,
             crate::ics::ics_add_link,
             crate::ics::ics_remove_link,
-            crate::ics::ics_detect
+            crate::ics::ics_detect,
+            get_battery_info,
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
