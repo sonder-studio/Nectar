@@ -214,6 +214,7 @@ pub fn run() {
             set_brightness,
             get_battery_saver_state,
             has_battery,
+            get_battery_info,
             open_battery_saver_settings,
             get_system_accent_color,
             get_attention_windows,
@@ -293,6 +294,7 @@ pub fn run() {
             crate::services::start_brightness_watcher(handle.clone());
             crate::services::start_settings_watcher(handle.clone());
             crate::media::start_watcher(handle.clone());
+            crate::media::start_visualizer(handle.clone());
             crate::calendar_sync::start_background_sync(handle.clone());
             // Warm the desktop entry index so the first dock refresh is quick.
             std::thread::spawn(crate::desktop::entries);

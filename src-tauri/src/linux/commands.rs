@@ -1156,6 +1156,11 @@ pub async fn has_battery() -> Result<bool, String> {
     Ok(crate::system::has_battery())
 }
 
+#[tauri::command]
+pub async fn get_battery_info() -> Result<Option<(u8, bool)>, String> {
+    Ok(crate::system::battery_info())
+}
+
 // ---------------------------------------------------------------- network
 
 #[tauri::command]
