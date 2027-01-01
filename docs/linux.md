@@ -36,6 +36,8 @@ bun run tauri dev                    # development
 bun run tauri build --bundles deb    # package
 ```
 
+> **Ubuntu 24.04 / Zorin OS 18 note:** Do not install `rustc`/`cargo` from `apt` (1.75 is too old for `Cargo.lock` v4); use `rustup` (`rustup default stable`) instead.
+
 ## How it maps from Windows
 
 | Windows | Linux |
@@ -66,4 +68,5 @@ Settings live in `~/.config/com.kua8.nectar/`, the log in `~/.local/share/com.ku
 - **Blank or black windows** on NVIDIA or hybrid graphics: Nectar sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` by default. If it is still blank, try `WEBKIT_DISABLE_COMPOSITING_MODE=1 nectar`.
 - **No transparency**: a compositor is needed. Cinnamon, GNOME, KDE and Xfce (with compositing enabled in Window Manager Tweaks) have one.
 - **The dock hides behind the panel** on desktops other than Cinnamon: set your panel to auto-hide, or move it to the top.
+- **Zorin OS 18 (GNOME on Xorg)**: Select **Zorin Desktop on Xorg** via the gear icon at login. Disable Zorin's built-in taskbar (`gnome-extensions disable zorin-taskbar@zorinos.com`) and hide the fallback GNOME top panel (`Main.panel.hide()`) so it does not overlap Nectar's dock and notch.
 - **Hit-test debugging**: start with `NECTAR_HIT_DEBUG=1 nectar` to log every click-through change.

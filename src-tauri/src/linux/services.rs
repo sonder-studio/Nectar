@@ -23,13 +23,45 @@ pub fn refresh_window_rect(win: &tauri::WebviewWindow) {
     }
 }
 
+static SHELF_DRAG_ACTIVE: AtomicBool = AtomicBool::new(false);
+
 pub fn wire_window_events(app: &AppHandle, window: &tauri::WebviewWindow) {
     refresh_window_rect(window);
     let win = window.clone();
     let app = app.clone();
+    let drag_entered = std::sync::Arc::new(AtomicBool::new(false));
     window.on_window_event(move |e| match e {
         tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. } => {
             refresh_window_rect(&win);
+        }
+        tauri::WindowEvent::DragDrop(event) => {
+            let label = win.label().to_string();
+            if !crate::state::is_notch_label(&label) {
+                return;
+            }
+            match event {
+                tauri::DragDropEvent::Enter { .. } | tauri::DragDropEvent::Over { .. } => {
+                    SHELF_DRAG_ACTIVE.store(true, Ordering::Relaxed);
+                    if !drag_entered.swap(true, Ordering::Relaxed) {
+                        let _ = app.emit("shelf-drag-enter", serde_json::json!({ "label": label }));
+                    }
+                }
+                tauri::DragDropEvent::Drop { paths, .. } => {
+                    SHELF_DRAG_ACTIVE.store(false, Ordering::Relaxed);
+                    drag_entered.store(false, Ordering::Relaxed);
+                    let list: Vec<String> = paths
+                        .iter()
+                        .filter_map(|p| p.to_str().map(String::from))
+                        .collect();
+                    let _ = app.emit("shelf-drag-drop", serde_json::json!({ "label": label, "paths": list }));
+                }
+                tauri::DragDropEvent::Leave => {
+                    SHELF_DRAG_ACTIVE.store(false, Ordering::Relaxed);
+                    drag_entered.store(false, Ordering::Relaxed);
+                    let _ = app.emit("shelf-drag-leave", serde_json::json!({ "label": label }));
+                }
+                _ => {}
+            }
         }
         tauri::WindowEvent::CloseRequested { api, .. } => {
             api.prevent_close();
@@ -374,7 +406,9 @@ fn process_pointer(app: &AppHandle, cx: i32, cy: i32, mask: u16, now: i64, mon: 
             if !fullscreen && in_band && (!hidden || hover_active) && cx >= rx - pad && cx <= rx + rw + pad {
                 interactive = true;
             }
-            if left_held && (over_box || (in_band && cx >= rx - pad && cx <= rx + rw + pad)) {
+            if SHELF_DRAG_ACTIVE.load(Ordering::Relaxed)
+                || (left_held && (over_box || (in_band && cx >= rx - pad && cx <= rx + rw + pad)))
+            {
                 interactive = true;
             }
         }

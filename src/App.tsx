@@ -1566,6 +1566,20 @@ function App() {
             return;
           }
         }
+        const linuxBat = await invoke<[number, boolean] | null>("get_battery_info").catch(() => null);
+        if (linuxBat) {
+          const syncLinuxBat = async () => {
+            const info = await invoke<[number, boolean] | null>("get_battery_info").catch(() => null);
+            if (info) {
+              setBatteryLevel(info[0]);
+              setIsCharging(info[1]);
+              setBatterySecondsLeft(null);
+            }
+          };
+          await syncLinuxBat();
+          const id = setInterval(syncLinuxBat, 3000);
+          return () => clearInterval(id);
+        }
         battery = await (navigator as any).getBattery();
 
         const updateBattery = () => {

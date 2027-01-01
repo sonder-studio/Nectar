@@ -36,3 +36,7 @@ pub fn focus_timestamps() -> &'static Mutex<HashMap<isize, i64>> {
 pub fn icon_cache() -> &'static Mutex<HashMap<String, String>> {
     ICON_CACHE.get_or_init(|| Mutex::new(HashMap::new()))
 }
+
+pub fn is_notch_label(label: &str) -> bool {
+    label == "main" || label.starts_with("main-")
+}
